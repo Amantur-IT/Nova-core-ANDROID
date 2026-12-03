@@ -1,0 +1,14 @@
+{
+  "name": "Nova Core",
+  "short_name": "Nova Core",
+  "description": "Твой умный помощник",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1020",
+  "theme_color": "#101426",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

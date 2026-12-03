@@ -1,0 +1,8 @@
+{
+  "appId": "com.amanturit.novacore",
+  "appName": "Nova Core",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

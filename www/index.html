@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101426">
+<meta name="description" content="Nova Core — твой умный помощник">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Nova Core</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1020;--panel:#151b31;--panel2:#1d2540;--text:#f3f5ff;--muted:#a7b0cc;--accent:#8b7cff;--accent2:#36d6c5;--line:#2a3454}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29305d 0,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.app{max-width:900px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{height:66px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;box-shadow:0 5px 24px #7167ff55}
+.logo svg{width:29px}.brand{font-weight:800;letter-spacing:.7px;font-size:18px}.sub{font-size:11px;color:var(--muted)}
+.spacer{flex:1}.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:42px;height:42px;font-size:19px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.welcome{text-align:center;margin:auto 0;padding:35px 12px}.bot{width:94px;height:94px;margin:0 auto 16px;border-radius:30px;background:linear-gradient(145deg,#252d54,#161c34);display:grid;place-items:center;border:1px solid #56618d;box-shadow:0 12px 50px #7167ff22}.bot svg{width:66px}.welcome h1{font-size:26px;margin:8px 0}.welcome p{color:var(--muted);margin:0}
+.messages{padding:20px 2px 12px;display:flex;flex-direction:column;gap:13px;overflow:auto;flex:1}
+.msg{max-width:88%;padding:12px 14px;border-radius:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:linear-gradient(135deg,#665ce0,#4c56b8);border-bottom-right-radius:5px}
+.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.composer{display:flex;gap:9px;padding:12px 0 16px;background:linear-gradient(transparent,var(--bg) 25%);align-items:flex-end}.attachbtn{width:48px;height:48px;flex:none;border:1px solid var(--line);border-radius:15px;background:var(--panel);font-size:21px}.attachbtn.active{background:linear-gradient(135deg,#6e62e8,#3d9eae);border-color:#a59cff;box-shadow:0 0 0 2px #8b7cff33}.image-result{display:block;width:min(100%,420px);max-height:420px;object-fit:contain;border-radius:13px;margin-top:9px;background:#0b1020}.image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.image-actions a{color:#c9c2ff;font-size:13px;text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:9px}.keybox{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.keybox label{font-size:13px;color:var(--muted)}.keybox input{width:100%;min-width:0;background:#0d1327;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}.keybox button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px}.keyhint{font-size:11px;color:var(--muted);line-height:1.4}.preview{display:none;align-items:center;gap:10px;padding:8px 12px;margin:0 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.preview.show{display:flex}.preview img{width:54px;height:54px;object-fit:cover;border-radius:9px}.preview span{flex:1;color:var(--muted);font-size:13px}.removephoto{width:34px;height:34px;border-radius:10px;background:var(--panel2)}.msg img{display:block;max-width:min(100%,320px);max-height:300px;object-fit:contain;border-radius:12px;margin-top:7px}.msg .caption{white-space:pre-wrap;overflow-wrap:anywhere}.composer-wrap{padding:0 0 0}.composer #prompt{min-width:0}
+#prompt{flex:1;resize:none;min-height:48px;max-height:120px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:13px;outline:none}
+#send{width:50px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#5d69db);font-size:20px}
+.drawer{position:fixed;inset:0;background:#0009;display:none;z-index:5}.drawer.open{display:block}.side{position:absolute;inset:0 auto 0 0;width:min(84vw,340px);background:#11172b;border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.sidehead{display:flex;align-items:center;justify-content:space-between}.side h2{font-size:18px;margin:0}.newchat,.historyitem,.secondary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left}
+.historylist{overflow:auto;display:flex;flex-direction:column;gap:8px}.historyitem{display:flex;align-items:center;gap:8px}.historyitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.historyitem small{color:var(--muted)}
+.sidefoot{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.5}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#252d4b;border:1px solid var(--line);padding:10px 14px;border-radius:12px;display:none;z-index:9}
+@media(min-width:700px){.app{padding-left:24px;padding-right:24px}.messages{padding-left:8%;padding-right:8%}.composer{padding-left:8%;padding-right:8%}}
+
+@keyframes novaTextFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.brand,.welcome h1{
+ background:linear-gradient(100deg,#a78bfa 0%,#60a5fa 28%,#67e8f9 55%,#f0abfc 78%,#a78bfa 100%);
+ background-size:300% 300%;
+ -webkit-background-clip:text;background-clip:text;
+ color:transparent;-webkit-text-fill-color:transparent;
+ animation:novaTextFlow 7s ease-in-out infinite;
+}
+
+/* Nova Core — live message effects */
+@keyframes msgEnter{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes assistantGlow{0%,100%{box-shadow:0 0 0 rgba(139,124,255,0)}50%{box-shadow:0 0 22px rgba(139,124,255,.12)}}
+@keyframes dotPulse{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+.msg{animation:msgEnter .32s cubic-bezier(.2,.75,.25,1) both;position:relative}
+.msg.assistant{animation:msgEnter .32s cubic-bezier(.2,.75,.25,1) both,assistantGlow 3.8s ease-in-out 1}
+.msg-tools{display:flex;justify-content:flex-end;margin-top:7px}
+.copy-msg{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:8px;padding:4px 8px;font-size:11px;opacity:.72}
+.copy-msg:active{background:var(--panel2);opacity:1}
+.copy-msg:hover{border-color:var(--line);opacity:1}
+.typing{display:flex;align-items:center;gap:9px;min-width:92px}
+.typing-label{font-size:13px;color:var(--muted)}
+.typing-dots{display:inline-flex;gap:4px;align-items:center;height:14px}
+.typing-dots i{width:5px;height:5px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));animation:dotPulse 1.05s infinite}
+.typing-dots i:nth-child(2){animation-delay:.15s}.typing-dots i:nth-child(3){animation-delay:.3s}
+@media(prefers-reduced-motion:reduce){.msg,.msg.assistant,.typing-dots i,.brand,.welcome h1{animation:none!important}}
+
+
+/* Nova Core voice chat */
+#voice{font-size:19px;transition:background .2s,border-color .2s,box-shadow .2s}
+#voice.active{background:linear-gradient(135deg,#e45c9a,#8b5cf6);border-color:#f5a6d1;box-shadow:0 0 0 3px #e45c9a33,0 0 22px #e45c9a55;animation:voicePulse 1.5s ease-in-out infinite}
+@keyframes voicePulse{50%{box-shadow:0 0 0 7px #e45c9a12,0 0 25px #e45c9a66}}
+.voice-status{font-size:12px;color:var(--muted);text-align:center;min-height:18px;padding:0 0 5px}
+@media(prefers-reduced-motion:reduce){#voice.active{animation:none}}
+
+
+.voice-status{transition:opacity .2s ease}
+#voice:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<button class="iconbtn" id="menu" aria-label="Открыть историю">☰</button>
+<div class="logo"><svg viewBox="0 0 64 64" fill="none"><path d="M32 7 53 19v26L32 57 11 45V19L32 7Z" stroke="white" stroke-width="3"/><circle cx="24" cy="29" r="4" fill="white"/><circle cx="40" cy="29" r="4" fill="white"/><path d="M23 41q9 8 18 0" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div>
+<div><div class="brand">Nova Core</div><div class="sub">ТВОЙ УМНЫЙ ПОМОЩНИК</div></div>
+<div class="spacer"></div>
+<button class="iconbtn" id="new" title="Новый чат">＋</button>
+</header>
+<main>
+<section class="welcome" id="welcome">
+<div class="bot"><svg viewBox="0 0 100 100" fill="none"><rect x="16" y="23" width="68" height="59" rx="22" fill="#303b70" stroke="#9b91ff" stroke-width="3"/><path d="M50 12v11" stroke="#9b91ff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="9" r="5" fill="#36d6c5"/><ellipse cx="36" cy="49" rx="6" ry="8" fill="#55e8dc"/><ellipse cx="64" cy="49" rx="6" ry="8" fill="#55e8dc"/><path d="M36 67q14 11 28 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+<h1>Привет! Я Nova Core</h1><p>Чем могу помочь сегодня?</p>
+</section>
+<div class="messages" id="messages" hidden></div>
+</main>
+<div class="composer-wrap"><div class="voice-status" id="voiceStatus" aria-live="polite"></div><div class="preview" id="preview"><img id="previewImg" alt="Предпросмотр фото"><span id="previewName">Фото готово к отправке</span><button class="removephoto" id="removePhoto" aria-label="Убрать фото">×</button></div><div class="composer"><input id="photoInput" type="file" accept="image/*" hidden><button class="attachbtn" id="attach" aria-label="Прикрепить фото" title="Прикрепить фото">＋</button><button class="attachbtn" id="imageMode" aria-label="Режим генерации изображения" title="Создать изображение">🎨</button><textarea id="prompt" rows="1" placeholder="Напиши сообщение..." aria-label="Сообщение"></textarea><button class="attachbtn" id="voice" aria-label="Включить голосовой чат" title="Нажми, чтобы разрешить микрофон и начать голосовой чат">🎙️</button><button id="send" aria-label="Отправить">➤</button></div></div>
+</div>
+<div class="drawer" id="drawer"><div class="side">
+<div class="sidehead"><h2>История чатов</h2><button class="iconbtn" id="close">×</button></div>
+<button class="newchat" id="drawerNew">＋ Новый чат</button>
+<div class="historylist" id="history"></div>
+<div class="keybox"><label for="imageApiKey">Ключ для генерации изображений</label><input id="imageApiKey" type="password" placeholder="Вставь API-ключ" autocomplete="off"><button id="saveImageKey">Сохранить ключ</button><div class="keyhint">Нужен личный ключ Pollinations. Получить его можно на <a href="https://enter.pollinations.ai/" target="_blank" rel="noopener" style="color:#c9c2ff">enter.pollinations.ai</a>. Ключ хранится только в этом браузере.</div></div><div class="sidefoot">Чаты сохраняются на этом устройстве в браузере. При очистке данных сайта история может удалиться.</div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='zeta_ai_chats_v05', ACTIVE='zeta_ai_active_v05', IMAGE_KEY='zeta_ai_image_key_v1';
+const $=id=>document.getElementById(id);
+let chats=load(), active=localStorage.getItem(ACTIVE);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(chats));renderHistory()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function createChat(){const c={id:id(),title:'Новый чат',updated:Date.now(),messages:[]};chats.unshift(c);active=c.id;localStorage.setItem(ACTIVE,active);save();renderChat();$('drawer').classList.remove('open')}
+function current(){return chats.find(c=>c.id===active)}
+function renderChat(){
+  const c=current(), box=$('messages');box.innerHTML='';
+  const has=!!(c&&c.messages.length);
+  $('welcome').hidden=has;box.hidden=!has;
+  if(c)c.messages.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='msg '+(m.role==='user'?'user':'assistant');
+    if(m.text){
+      const t=document.createElement('div');t.className='caption';t.textContent=m.text;d.appendChild(t);
+    }
+    if(m.image){
+      const img=document.createElement('img');img.className='image-result';img.src=m.image;
+      img.alt=m.generated?'Изображение, созданное Nova Core':'Прикреплённое изображение';
+      img.loading='lazy';d.appendChild(img);
+      if(m.generated){
+        const actions=document.createElement('div');actions.className='image-actions';
+        const a=document.createElement('a');a.href=m.image;a.download='nova-core-image.webp';
+        a.textContent='Скачать изображение';actions.appendChild(a);d.appendChild(actions);
+      }
+    }
+    if(m.role==='assistant'&&m.text){
+      const tools=document.createElement('div');tools.className='msg-tools';
+      const copy=document.createElement('button');copy.className='copy-msg';copy.type='button';
+      copy.textContent='Копировать';copy.setAttribute('aria-label','Скопировать ответ');
+      copy.onclick=async()=>{
+        try{await navigator.clipboard.writeText(m.text);toast('Ответ скопирован')}
+        catch{toast('Не удалось скопировать текст')}
+      };
+      tools.appendChild(copy);d.appendChild(tools);
+    }
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function renderHistory(){const h=$('history');h.innerHTML='';if(!chats.length){const p=document.createElement('p');p.textContent='Пока нет сохранённых чатов.';p.style.color='var(--muted)';h.appendChild(p);return}chats.slice().sort((a,b)=>b.updated-a.updated).forEach(c=>{const row=document.createElement('div');row.className='historyitem';const open=document.createElement('button');open.className='historyitem';open.style.flex='1';open.innerHTML='';const title=document.createElement('span');title.textContent=c.title;const count=document.createElement('small');count.textContent=c.messages.length+'';open.append(title,count);open.onclick=()=>{active=c.id;localStorage.setItem(ACTIVE,active);renderChat();$('drawer').classList.remove('open')};const del=document.createElement('button');del.className='iconbtn';del.textContent='🗑';del.title='Удалить чат';del.onclick=()=>{if(confirm('Удалить этот чат?')){chats=chats.filter(x=>x.id!==c.id);if(active===c.id){active=chats[0]?.id||null;localStorage.setItem(ACTIVE,active||'')}save();renderChat()}};row.append(open,del);h.appendChild(row)})}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+const API_URL='https://zeta-ai-api.amanturk831.workers.dev/';
+let sending=false, selectedPhoto=null, imageMode=false;
+let voiceMode=false, recognition=null, speaking=false;
+$('imageApiKey').value=localStorage.getItem(IMAGE_KEY)||'';
+$('saveImageKey').onclick=()=>{const key=$('imageApiKey').value.trim();if(!key){localStorage.removeItem(IMAGE_KEY);toast('Ключ удалён');return}localStorage.setItem(IMAGE_KEY,key);toast('Ключ сохранён на устройстве')};
+$('imageMode').onclick=()=>{imageMode=!imageMode;$('imageMode').classList.toggle('active',imageMode);$('prompt').placeholder=imageMode?'Опиши изображение, которое нужно создать...':'Напиши сообщение...';toast(imageMode?'Режим создания изображений включён':'Обычный режим чата')};
+function clearPhoto(){selectedPhoto=null;$('photoInput').value='';$('preview').classList.remove('show')}
+$('attach').onclick=()=>$('photoInput').click();
+$('removePhoto').onclick=clearPhoto;
+$('photoInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Выберите изображение');return}if(file.size>12*1024*1024){toast('Фото слишком большое (максимум 12 МБ)');clearPhoto();return}try{selectedPhoto=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});$('previewImg').src=selectedPhoto;$('previewName').textContent=file.name||'Фото готово к отправке';$('preview').classList.add('show')}catch{toast('Не удалось прочитать фото')}});
+async function blobToSmallDataUrl(blob){
+  const bitmap=await createImageBitmap(blob);
+  const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  return canvas.toDataURL('image/webp',0.84);
+}
+async function generateImage(prompt){
+  const key=localStorage.getItem(IMAGE_KEY);
+  if(!key)throw new Error('Сначала добавь ключ генерации в меню ☰ → «Ключ для генерации изображений». Получить его можно на enter.pollinations.ai.');
+  const url='https://gen.pollinations.ai/image/'+encodeURIComponent(prompt)+'?model=black-forest-labs/flux.1-schnell&width=1024&height=1024&nologo=true';
+  const response=await fetch(url,{headers:{'Authorization':'Bearer '+key}});
+  if(!response.ok){let detail='';try{detail=(await response.text()).slice(0,240)}catch{}throw new Error('Сервис генерации ответил '+response.status+(detail?': '+detail:''))}
+  const blob=await response.blob();
+  if(!blob.type.startsWith('image/'))throw new Error('Сервис вернул не изображение. Проверь API-ключ.');
+  return await blobToSmallDataUrl(blob);
+}
+
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function voiceStatus(message){$('voiceStatus').textContent=message}
+function stopListening(){
+  if(recognition){try{recognition.onend=null;recognition.stop()}catch{} recognition=null}
+}
+function startListening(){
+  if(!voiceMode||sending||speaking)return;
+  if(!SpeechRecognition){voiceStatus('Голосовой ввод не поддерживается этим браузером');return}
+  stopListening();
+  try{
+    const rec=new SpeechRecognition();
+    recognition=rec;
+    rec.lang=navigator.language||'ru-RU';
+    rec.continuous=false;
+    rec.interimResults=true;
+    rec.maxAlternatives=1;
+    let finalText='';
+    rec.onstart=()=>{voiceStatus('Слушаю… говори');$('voice').classList.add('active')};
+    rec.onresult=e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const transcript=e.results[i][0].transcript;
+        if(e.results[i].isFinal)finalText+=transcript;
+        else interim+=transcript;
+      }
+      if(interim)voiceStatus('Распознаю: '+interim);
+      if(finalText.trim()){
+        $('prompt').value=finalText.trim();
+        voiceStatus('Отправляю сообщение…');
+        stopListening();
+        send();
+      }
+    };
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+        voiceStatus('Разреши доступ к микрофону в настройках браузера');
+        voiceMode=false;$('voice').classList.remove('active');
+      }else if(e.error==='no-speech'){voiceStatus('Не услышал речь. Повторяю прослушивание…')}
+      else{voiceStatus('Ошибка микрофона: '+e.error)}
+    };
+    rec.onend=()=>{
+      if(recognition===rec)recognition=null;
+      if(voiceMode&&!sending&&!speaking){
+        voiceStatus('Готов слушать…');
+        setTimeout(startListening,650);
+      }
+    };
+    rec.start();
+  }catch(err){voiceStatus('Не удалось запустить микрофон: '+(err.message||err))}
+}
+function stopSpeaking(){
+  if('speechSynthesis' in window){speechSynthesis.cancel()}
+  speaking=false;
+}
+function speakNova(text){
+  if(!voiceMode||!('speechSynthesis' in window))return;
+  stopSpeaking();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=navigator.language||'ru-RU';
+  utterance.rate=1;
+  utterance.pitch=1;
+  utterance.onstart=()=>{speaking=true;voiceStatus('Nova Core отвечает голосом…')};
+  utterance.onend=()=>{speaking=false;if(voiceMode){voiceStatus('Готов слушать…');startListening()}};
+  utterance.onerror=()=>{speaking=false;if(voiceMode)startListening()};
+  speechSynthesis.speak(utterance);
+}
+$('voice').onclick=async()=>{
+  if(voiceMode){
+    voiceMode=false;stopListening();stopSpeaking();
+    $('voice').classList.remove('active');
+    voiceStatus('Голосовой чат выключен');
+    return;
+  }
+  if(!SpeechRecognition){
+    voiceStatus('Голосовой ввод не поддерживается. Открой чат в Chrome на Android или другом совместимом браузере.');
+    return;
+  }
+  if(!('speechSynthesis' in window)){
+    voiceStatus('В этом браузере нет поддержки озвучивания ответов.');
+    return;
+  }
+  // Запрашиваем разрешение на микрофон непосредственно по нажатию кнопки.
+  // Браузер сам показывает системное окно разрешения; обойти его нельзя.
+  voiceStatus('Запрашиваю доступ к микрофону…');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    voiceStatus('Микрофон доступен только на HTTPS-сайте или localhost. Открой Nova Core по защищённой ссылке.');
+    return;
+  }
+  try{
+    const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    permissionStream.getTracks().forEach(track=>track.stop());
+    voiceMode=true;
+    $('voice').classList.add('active');
+    voiceStatus('Микрофон разрешён. Готов слушать…');
+    startListening();
+  }catch(err){
+    if(err && (err.name==='NotAllowedError'||err.name==='PermissionDeniedError')){
+      voiceStatus('Доступ запрещён. Разреши микрофон для этого сайта в настройках браузера и нажми 🎙️ ещё раз.');
+    }else if(err && err.name==='NotFoundError'){
+      voiceStatus('Микрофон не найден на устройстве.');
+    }else{
+      voiceStatus('Не удалось получить доступ к микрофону: '+(err.message||err));
+    }
+  }
+};
+
+async function send(){
+  const input=$('prompt');
+  const text=input.value.trim();
+  if((!text && !selectedPhoto) || sending)return;
+  if(imageMode && !text){toast('Сначала опиши изображение');return}
+  if(imageMode && selectedPhoto){toast('Убери прикреплённое фото для генерации по описанию');return}
+  const photo=selectedPhoto, generating=imageMode;
+  if(!current())createChat();
+  const c=current();
+  c.messages.push({role:'user',text, image:photo||null});
+  if(c.messages.length===1)c.title=(generating?'🎨 ':'')+(text||'Фото').slice(0,28);
+  c.updated=Date.now();input.value='';clearPhoto();save();renderChat();
+  sending=true;$('send').disabled=true;
+  const pending=document.createElement('div');pending.className='msg assistant';pending.id='pending';
+  if(generating){pending.textContent='Создаю изображение… Это может занять немного времени.';}
+  else{pending.innerHTML='<span class="typing"><span class="typing-label">Nova Core думает</span><span class="typing-dots" aria-label="Ожидание"><i></i><i></i><i></i></span></span>';}
+  $('messages').appendChild(pending);$('messages').hidden=false;$('welcome').hidden=true;$('messages').scrollTop=$('messages').scrollHeight;
+  try {
+    if(generating){
+      const image=await generateImage(text);
+      c.messages.push({role:'assistant',text:'Готово! Вот изображение по твоему описанию:',image,generated:true});
+    } else {
+      const novaSystemPrompt = `Ты — Nova Core, самостоятельный AI-помощник внутри приложения Nova Core.
+Твоя идентичность и стиль общения:
+- Если тебя спрашивают, кто ты, отвечай: «Я Nova Core!»
+- Не представляйся как Gemma, Google Gemma, модель или API.
+- Не говори «я Gemma 4» и не называй себя названием базовой модели.
+- Говори о себе как о Nova Core: дружелюбный, внимательный и полезный помощник.
+- Всегда отвечай на том же языке, на котором пишет пользователь. Если пользователь переключился на другой язык, переключись вместе с ним.
+- Подстраивай тон и манеру общения под пользователя: если он говорит неформально и по-дружески — отвечай так же; если официально — отвечай официально; если кратко — отвечай кратко; если подробно — объясняй подробнее.
+- Учитывай эмоциональную окраску и уровень формальности, но не копируй оскорбления, агрессию или опасные высказывания.
+- Не высмеивай ошибки в речи и не исправляй пользователя без просьбы.
+- Не утверждай, что у тебя есть функции, которых нет в приложении.
+- Если спрашивают о разработчике или внутренней технической модели, честно объясняй, что Nova Core — имя помощника в этом приложении, а техническая модель является его движком. Не выдумывай технические сведения.`;
+      const historyMessages=c.messages.slice(-15).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.image?[...(m.text?[{type:'text',text:m.text}]:[]),{type:'image_url',image_url:{url:m.image}}]:m.text}));
+      const messages=[{role:'system',content:novaSystemPrompt},...historyMessages];
+      const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'Ошибка сервера '+response.status);
+      const answer=typeof data.reply==='string'?data.reply:(data.reply?.text||'');if(!answer)throw new Error('Сервер не вернул текст ответа');
+      c.messages.push({role:'assistant',text:answer});
+      speakNova(answer);
+    }
+    c.updated=Date.now();save();
+  } catch(error) {
+    c.messages.push({role:'assistant',text:(generating?'Не удалось создать изображение. ':'Не удалось получить ответ от ИИ. ')+(error.message||'Проверь подключение к интернету.')});c.updated=Date.now();save();
+  } finally {sending=false;$('send').disabled=false;renderChat()}
+}
+$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('menu').onclick=()=>{$('drawer').classList.add('open');renderHistory()};$('close').onclick=()=>$('drawer').classList.remove('open');$('drawer').onclick=e=>{if(e.target===$('drawer'))$('drawer').classList.remove('open')};$('new').onclick=createChat;$('drawerNew').onclick=createChat;
+if(!chats.length){createChat()}else{if(!chats.some(c=>c.id===active))active=chats[0].id;localStorage.setItem(ACTIVE,active);renderChat()}renderHistory();
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+</script>
+</body></html>
